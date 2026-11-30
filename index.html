@@ -3478,6 +3478,7 @@
       const generado = ints.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
       const disfrutado = descs.reduce((s, x) => s + x.minutos, 0);
       const pendientes = ints.filter(x => x.estado === "pendiente");
+      const minPend = pendientes.reduce((s, x) => s + x.min_bolsa, 0);
       const saldoFin = saldoIni + generado - disfrutado;
       const validadores = [...new Set(ints.filter(x => x.validado_por).map(x => x.validado_por).concat(descs.map(d => d.registrado_por)).filter(Boolean))];
 
@@ -3516,10 +3517,12 @@
         yy = doc.lastAutoTable.finalY + 5;
       }
       doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 9.5, cellPadding: 2.2 },
-        body: [["Total generado este mes", hxHM(generado)], ["Descanso disfrutado", hxHM(disfrutado)], [{ content: "Saldo final", styles: { fontStyle: "bold" } }, { content: hxHM(saldoFin), styles: { fontStyle: "bold" } }], ["Fecha límite estimada de disfrute", "____ / ____ / ______"]],
+        body: [["Total generado este mes (validado)", hxHM(generado)], ["Descanso disfrutado", hxHM(disfrutado)], [{ content: "Saldo final (validado)", styles: { fontStyle: "bold" } }, { content: hxHM(saldoFin), styles: { fontStyle: "bold" } }]]
+          .concat(pendientes.length ? [["Pendiente de validar (no suma todavía)", hxHM(minPend)], [{ content: "Saldo final previsto si se valida todo", styles: { fontStyle: "bold" } }, { content: hxHM(saldoFin + minPend), styles: { fontStyle: "bold" } }]] : [])
+          .concat([["Fecha límite estimada de disfrute", "____ / ____ / ______"]]),
         columnStyles: { 0: { cellWidth: 80 }, 1: { halign: "right" } } });
       yy = doc.lastAutoTable.finalY + 4;
-      if (pendientes.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.text(`Hay ${pendientes.length} intervención(es) pendiente(s) de validar (${hxHM(pendientes.reduce((s, x) => s + x.min_bolsa, 0))} a bolsa) que no suman en este saldo.`, M, yy); yy += 6; }
+      if (pendientes.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.text(`Hay ${pendientes.length} intervención(es) pendiente(s) de validar (${hxHM(minPend)} a bolsa) que no suman en el saldo validado hasta que el responsable las valide.`, M, yy); yy += 6; }
       yy = Math.max(yy + 14, 250); if (yy > 270) { doc.addPage(); yy = 40; }
       doc.setFont("helvetica", "normal"); doc.setFontSize(9);
       doc.line(M, yy, M + 75, yy); doc.line(W - M - 75, yy, W - M, yy);
