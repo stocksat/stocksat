@@ -858,6 +858,8 @@
     .hx-card b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
     .hx-card.big { grid-column: 1 / -1; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.08); }
     .hx-card.big b { font-size: 1.9rem; color: var(--accent); }
+    #hxMes, #horasModal input[type="date"], #hxIntModal input[type="date"], #hxDescModal input[type="date"] { color-scheme: dark; }
+    #horasModal input::-webkit-calendar-picker-indicator, #hxIntModal input::-webkit-calendar-picker-indicator, #hxDescModal input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 1; cursor: pointer; }
     .hx-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .hx-btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); color: white; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .hx-btn.pri { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
@@ -1159,7 +1161,7 @@
       <div class="hx-head"><h2>⏱️ Horas extra de guardia</h2><button type="button" class="hx-x" onclick="hxCerrar()" aria-label="Cerrar">✕</button></div>
       <div class="hx-row">
         <div class="fg" id="hxPersonaBox"><label for="hxPersona">Persona</label><select id="hxPersona" onchange="hxCambiarPersona()"></select></div>
-        <div class="fg"><label for="hxMes">Mes</label><input type="month" id="hxMes" onchange="hxRender()"></div>
+        <div class="fg"><label for="hxMes">📅 Mes</label><select id="hxMes" onchange="hxRender()"></select></div>
       </div>
       <div id="hxCuerpo"><div class="hx-empty">Cargando…</div></div>
     </div>
@@ -3230,12 +3232,20 @@
 
     async function abrirHoras() {
       document.getElementById("horasModal").style.display = "flex";
-      if (!document.getElementById("hxMes").value) document.getElementById("hxMes").value = hxYm(hxHoy());
       document.getElementById("hxCuerpo").innerHTML = '<div class="hx-empty">Cargando…</div>';
       await hxCargar();
       if (HX.persona === null) HX.persona = esResponsable() ? "todos" : HX.yo;
       hxPintarPersonas();
+      hxPintarMeses();
       hxRender();
+    }
+    function hxPintarMeses() {
+      const sel = document.getElementById("hxMes"), actual = sel.value, hoy = hxYm(hxHoy());
+      const meses = new Set([hoy]);
+      [...HX.ints, ...HX.descs].forEach(x => { if (HX.persona === "todos" || x.user_id === HX.persona) meses.add(x.fecha.slice(0, 7)); });
+      const lista = [...meses].sort().reverse();
+      sel.innerHTML = lista.map(m => `<option value="${m}">${esc(hxMesLabel(m))}</option>`).join("");
+      sel.value = lista.includes(actual) ? actual : hoy;
     }
     function hxCerrar() { document.getElementById("horasModal").style.display = "none"; }
 
@@ -3249,11 +3259,12 @@
       sel.value = HX.persona;
       if (sel.value !== HX.persona) { HX.persona = "todos"; sel.value = "todos"; }
     }
-    function hxCambiarPersona() { HX.persona = document.getElementById("hxPersona").value; hxRender(); }
+    function hxCambiarPersona() { HX.persona = document.getElementById("hxPersona").value; hxPintarMeses(); hxRender(); }
 
     function hxRender() {
       const c = document.getElementById("hxCuerpo");
       if (HX.sinTablas) { c.innerHTML = '<div class="hx-empty">Falta preparar la base de datos: ejecuta <b>horas.sql</b> en Supabase y vuelve a abrir.</div>'; return; }
+      hxPintarMeses();
       const ym = document.getElementById("hxMes").value || hxYm(hxHoy());
       const resp = esResponsable();
       let html = "";
@@ -3390,7 +3401,7 @@
       }
       btn.disabled = false;
       if (res.error) return fail("No se pudo guardar: " + res.error.message);
-      hxCerrarInt(); await hxCargar(); hxPintarPersonas(); hxRender();
+      hxCerrarInt(); await hxCargar(); hxPintarPersonas(); hxPintarMeses(); { const m = document.getElementById("hxMes"); if (fecha && [...m.options].some(o => o.value === fecha.slice(0, 7))) m.value = fecha.slice(0, 7); } hxRender();
       toast(esResponsable() ? "Intervención guardada. Valídala para que entre en la bolsa." : "Intervención guardada. Queda pendiente de que el responsable la valide.");
     }
     async function hxBorrarInt() {
