@@ -3244,7 +3244,8 @@
       const meses = new Set([hoy]);
       [...HX.ints, ...HX.descs].forEach(x => { if (HX.persona === "todos" || x.user_id === HX.persona) meses.add(x.fecha.slice(0, 7)); });
       const lista = [...meses].sort().reverse();
-      sel.innerHTML = lista.map(m => `<option value="${m}">${esc(hxMesLabel(m))}</option>`).join("");
+      const anios = [...new Set(lista.map(m => m.slice(0, 4)))];
+      sel.innerHTML = anios.map(a => `<optgroup label="${a}">` + lista.filter(m => m.startsWith(a)).map(m => `<option value="${m}">${esc(hxMesLabel(m))}</option>`).join("") + `</optgroup>`).join("");
       sel.value = lista.includes(actual) ? actual : hoy;
     }
     function hxCerrar() { document.getElementById("horasModal").style.display = "none"; }
