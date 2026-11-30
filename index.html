@@ -844,6 +844,48 @@
     .barra > i { display: block; height: 100%; background: linear-gradient(90deg, #f87171, #fbbf24); border-radius: 99px; }
 
     .autoria { text-align: center; font-size: 0.6rem; color: var(--text-muted); opacity: 0.45; padding: 18px 10px 90px; }
+
+    /* ===================== ⏱️ HORAS EXTRA ===================== */
+    .hx-sheet { max-width: 620px; }
+    .hx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .hx-head h2 { margin: 0; }
+    .hx-x { background: rgba(255,255,255,0.08); border: none; color: white; border-radius: 8px; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; }
+    .hx-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+    .hx-row .fg { flex: 1; min-width: 130px; margin-bottom: 0; }
+    .hx-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 12px; }
+    .hx-card { background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 12px; }
+    .hx-card span { display: block; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .hx-card b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .hx-card.big { grid-column: 1 / -1; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.08); }
+    .hx-card.big b { font-size: 1.9rem; color: var(--accent); }
+    .hx-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .hx-btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); color: white; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .hx-btn.pri { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
+    .hx-btn.ok { background: rgba(52,211,153,0.15); color: #34d399; border-color: rgba(52,211,153,0.45); }
+    .hx-btn.no { background: rgba(248,113,113,0.12); color: #f87171; border-color: rgba(248,113,113,0.4); }
+    .hx-btn:disabled { opacity: .5; }
+    .hx-sec { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 6px; font-weight: 800; }
+    .hx-list { display: flex; flex-direction: column; gap: 6px; }
+    .hx-item { background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .hx-item.clic { cursor: pointer; }
+    .hx-item .l { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .hx-item .l b { font-size: 0.9rem; }
+    .hx-item .l span { font-size: 0.74rem; color: var(--text-muted); overflow-wrap: anywhere; }
+    .hx-item .r { text-align: right; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .hx-item .r b { font-variant-numeric: tabular-nums; }
+    .hx-tag { font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; text-transform: uppercase; }
+    .hx-tag.pendiente { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .hx-tag.validada { background: rgba(52,211,153,0.15); color: #34d399; }
+    .hx-tag.rechazada { background: rgba(248,113,113,0.15); color: #f87171; }
+    .hx-tag.descanso { background: rgba(56,189,248,0.15); color: var(--accent); }
+    .hx-acts { display: flex; gap: 6px; margin-top: 4px; }
+    .hx-acts .hx-btn { padding: 6px 10px; font-size: 0.75rem; }
+    .hx-calc { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; margin-bottom: 4px; }
+    .hx-calc b { color: var(--accent); }
+    .hx-hint { font-size: 0.74rem; color: var(--text-muted); margin: 4px 0 8px; }
+    .hx-err { color: #f87171; font-size: 0.8rem; margin-top: 6px; display: none; }
+    .hx-empty { color: var(--text-muted); font-size: 0.82rem; padding: 12px; text-align: center; background: rgba(255,255,255,0.03); border-radius: 10px; }
+    .fg textarea { width: 100%; padding: 10px; background: #0b0f19; border: 1px solid var(--card-border); border-radius: 8px; color: white; font-size: 0.95rem; }
   </style>
 </head>
 <body>
@@ -865,6 +907,7 @@
     <div class="header-right">
       <button type="button" id="papeleraBadge" class="papelera-badge" onclick="openPapeleraModal()" title="Papelera de material borrado">🗑️<span id="papeleraCount" class="papelera-count" style="display:none;">0</span></button>
       <button type="button" id="operarioBadge" class="operario-badge" onclick="cerrarSesion()" title="Cerrar sesión">👤</button>
+      <button type="button" id="horasBadge" class="papelera-badge" onclick="abrirHoras()" title="Horas extra de guardia">⏱️</button>
       <button type="button" class="papelera-badge" onclick="exportarBackupCompleto()" title="Descargar copia de seguridad de todo">💾</button>
       <span id="lowBadge" class="badge-alert">0 REPONER</span>
     </div>
@@ -1108,6 +1151,74 @@
       </div>
     </div>
   </div>
+
+
+  <!-- ⏱️ Horas extra de guardia -->
+  <div id="horasModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrar()">
+    <div class="modal-sheet hx-sheet">
+      <div class="hx-head"><h2>⏱️ Horas extra de guardia</h2><button type="button" class="hx-x" onclick="hxCerrar()" aria-label="Cerrar">✕</button></div>
+      <div class="hx-row">
+        <div class="fg" id="hxPersonaBox"><label for="hxPersona">Persona</label><select id="hxPersona" onchange="hxCambiarPersona()"></select></div>
+        <div class="fg"><label for="hxMes">Mes</label><input type="month" id="hxMes" onchange="hxRender()"></div>
+      </div>
+      <div id="hxCuerpo"><div class="hx-empty">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- Apuntar / editar intervención -->
+  <div id="hxIntModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrarInt()">
+    <div class="modal-sheet">
+      <h2 id="hxIntTitulo">Nueva intervención</h2>
+      <div class="fg"><label for="hxIFecha">Fecha</label><input type="date" id="hxIFecha"></div>
+      <div class="fg"><label for="hxIAviso">Aviso (n.º o cliente)</label><input type="text" id="hxIAviso" maxlength="80" placeholder="Ej. 123456 / Calle Nueva 4"></div>
+      <div style="display:flex;gap:8px;">
+        <div class="fg" style="flex:1;"><label for="hxIInicio">Inicio</label><input type="time" id="hxIInicio" oninput="hxCalcPreview()"></div>
+        <div class="fg" style="flex:1;"><label for="hxIFin">Fin</label><input type="time" id="hxIFin" oninput="hxCalcPreview()"></div>
+      </div>
+      <div class="hx-calc" id="hxICalc">Pon la hora de inicio y fin.</div>
+      <p class="hx-hint">Si termina pasada la medianoche, pon la hora real (p. ej. 23:00 a 02:00). El cálculo definitivo lo hace el servidor al guardar.</p>
+      <div class="fg"><label for="hxINota">Incidencia / nota (opcional)</label><input type="text" id="hxINota" maxlength="200" placeholder="Qué se hizo, quién avisó…"></div>
+      <p class="hx-err" id="hxIErr"></p>
+      <div class="modal-btns">
+        <button type="button" id="hxIBorrar" class="m-btn m-del" style="display:none;" onclick="hxBorrarInt()">Eliminar</button>
+        <button type="button" class="m-btn m-cancel" onclick="hxCerrarInt()">Cerrar</button>
+        <button type="button" id="hxIGuardar" class="m-btn m-save" onclick="hxGuardarInt()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apuntar descanso disfrutado (responsable) -->
+  <div id="hxDescModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrarDesc()">
+    <div class="modal-sheet">
+      <h2>Descanso disfrutado</h2>
+      <p class="hx-hint" id="hxDPara"></p>
+      <div class="fg"><label for="hxDFecha">Fecha del descanso</label><input type="date" id="hxDFecha"></div>
+      <div class="fg"><label for="hxDHoras">Horas (8, 4,5 o 2:30)</label><input type="text" id="hxDHoras" inputmode="decimal" placeholder="8"></div>
+      <div class="fg"><label for="hxDNota">Nota (opcional)</label><input type="text" id="hxDNota" maxlength="200" placeholder="Ej. viernes libre"></div>
+      <p class="hx-hint">Se resta de su bolsa al guardar y queda registrado con tu nombre, fecha y hora.</p>
+      <p class="hx-err" id="hxDErr"></p>
+      <div class="modal-btns">
+        <button type="button" class="m-btn m-cancel" onclick="hxCerrarDesc()">Cerrar</button>
+        <button type="button" id="hxDGuardar" class="m-btn m-save" onclick="hxGuardarDesc()">Aprobar y restar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rechazar intervención (responsable) -->
+  <div id="hxRechModal" class="modal-backdrop" onclick="if(event.target===this)hxCerrarRech()">
+    <div class="modal-sheet">
+      <h2>Rechazar intervención</h2>
+      <p class="hx-hint" id="hxRInfo"></p>
+      <div class="fg"><label for="hxRMotivo">Motivo</label><input type="text" id="hxRMotivo" maxlength="200" placeholder="Ej. duplicada, horas mal puestas…"></div>
+      <div class="modal-btns">
+        <button type="button" class="m-btn m-cancel" onclick="hxCerrarRech()">Cancelar</button>
+        <button type="button" class="m-btn m-del" onclick="hxConfirmarRech()">Rechazar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
   <!-- Librería para generar el archivo .xlsx que se importa en Google Sheets -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -3021,6 +3132,385 @@
       win.document.close();
       win.focus();
       setTimeout(() => { win.print(); }, 300);
+    }
+
+
+    // ===================== ⏱️ HORAS EXTRA DE GUARDIA =====================
+    // Cada técnico apunta sus intervenciones; el responsable las valida (entran en la bolsa)
+    // y apunta los descansos que da (se restan). Minutos por franja y minutos a bolsa los
+    // calcula el servidor (horas.sql), aquí solo se muestran y se previsualizan.
+    const HX = { ajustes: { f_dia: 1.6, f_noche: 1.8, f_madrugada: 1.8 }, ints: [], descs: [], personas: [], persona: null, sinTablas: false, cargando: false, editId: null, rechId: null };
+
+    const hxPad = n => String(n).padStart(2, "0");
+    const hxHoy = () => { const d = new Date(); return `${d.getFullYear()}-${hxPad(d.getMonth() + 1)}-${hxPad(d.getDate())}`; };
+    const hxYm = f => String(f || "").slice(0, 7);
+    const hxFechaEs = f => String(f || "").split("-").reverse().join("/");
+    const hxNum = (n, d = 2) => Number(n).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+    function hxH(min) {
+      const neg = min < 0; let m = Math.abs(Math.round(min)); const h = Math.floor(m / 60); m %= 60;
+      return (neg ? "−" : "") + (h && m ? `${h} h ${m} min` : h ? `${h} h` : `${m} min`);
+    }
+    function hxHM(min) { const neg = min < 0; let m = Math.abs(Math.round(min)); return `${neg ? "−" : ""}${Math.floor(m / 60)} h ${hxPad(m % 60)} min`; }
+    function hxMesLabel(ym) { const [y, m] = ym.split("-").map(Number); const s = new Date(y, m - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function hxParseHoras(v) {
+      v = String(v || "").trim().toLowerCase().replace(/\s+/g, ""); if (!v) return 0;
+      let m = v.match(/^(\d{1,3})[:h'](\d{1,2})(m|min)?$/); if (m) return +m[1] * 60 + +m[2];
+      m = v.match(/^(\d{1,3})h?$/); if (m) return +m[1] * 60;
+      const n = parseFloat(v.replace(",", ".")); return isFinite(n) ? Math.round(n * 60) : 0;
+    }
+    // Reparto de minutos por franja (igual que el servidor): 00–09 madrugada, 09–21 día, 21–24 noche
+    function hxTramos(ini, fin) {
+      if (!ini || !fin) return null;
+      const [ah, am] = ini.split(":").map(Number), [bh, bm] = fin.split(":").map(Number);
+      const s = ah * 60 + am; let d = bh * 60 + bm - s; if (d <= 0) d += 1440;
+      let dia = 0, noche = 0, mad = 0;
+      for (let i = 0; i < d; i++) { const m = (s + i) % 1440; if (m < 540) mad++; else if (m < 1260) dia++; else noche++; }
+      const a = HX.ajustes;
+      return { minutos: d, dia, noche, mad, bolsa: Math.round(dia * a.f_dia + noche * a.f_noche + mad * a.f_madrugada) };
+    }
+    function hxFactorTxt(r) {
+      const p = [];
+      if (r.min_dia) p.push(hxNum(r.f_dia));
+      if (r.min_noche) p.push(hxNum(r.f_noche));
+      if (r.min_madrugada) p.push(hxNum(r.f_madrugada));
+      return [...new Set(p)].join(" / ") || hxNum(r.f_dia);
+    }
+    function hxDesglose(r) {
+      const p = [];
+      if (r.min_dia) p.push(`${r.min_dia} min ×${hxNum(r.f_dia)}`);
+      if (r.min_noche) p.push(`${r.min_noche} min ×${hxNum(r.f_noche)}`);
+      if (r.min_madrugada) p.push(`${r.min_madrugada} min ×${hxNum(r.f_madrugada)} (madrugada)`);
+      return p.join(" + ");
+    }
+    const hxUid = () => HX.yo;
+    function hxNombre(uid) {
+      const p = HX.personas.find(x => x.id === uid);
+      if (p) return p.etiqueta || p.email.split("@")[0];
+      const r = HX.ints.find(x => x.user_id === uid) || HX.descs.find(x => x.user_id === uid);
+      return r && r.email ? r.email.split("@")[0] : (uid === HX.yo ? (operarioActual || "yo").split("@")[0] : "—");
+    }
+    function hxEmail(uid) {
+      const p = HX.personas.find(x => x.id === uid);
+      if (p) return p.email;
+      const r = HX.ints.find(x => x.user_id === uid) || HX.descs.find(x => x.user_id === uid);
+      return r ? r.email : (uid === HX.yo ? operarioActual : "");
+    }
+    function hxSaldo(uid, hasta) { // hasta: 'YYYY-MM-DD' exclusivo (opcional)
+      const ok = x => x.user_id === uid && (!hasta || x.fecha < hasta);
+      const gen = HX.ints.filter(x => ok(x) && x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
+      const des = HX.descs.filter(ok).reduce((s, x) => s + x.minutos, 0);
+      return gen - des;
+    }
+
+    async function hxCargar() {
+      HX.cargando = true;
+      const { data: ses } = await supabaseClient.auth.getSession();
+      HX.yo = ses?.session?.user?.id || null;
+      const [ra, ri, rd] = await Promise.all([
+        supabaseClient.from("horas_ajustes").select("*").eq("id", 1).maybeSingle(),
+        supabaseClient.from("horas_intervenciones").select("*").order("fecha", { ascending: false }).order("inicio", { ascending: false }),
+        supabaseClient.from("horas_descansos").select("*").order("fecha", { ascending: false })
+      ]);
+      HX.cargando = false;
+      if (ri.error || rd.error) { HX.sinTablas = true; return; }
+      HX.sinTablas = false;
+      if (ra.data) HX.ajustes = { f_dia: Number(ra.data.f_dia), f_noche: Number(ra.data.f_noche), f_madrugada: Number(ra.data.f_madrugada), updated_by: ra.data.updated_by, updated_at: ra.data.updated_at };
+      HX.ints = (ri.data || []).map(r => ({ ...r, inicio: String(r.inicio).slice(0, 5), fin: String(r.fin).slice(0, 5), f_dia: Number(r.f_dia), f_noche: Number(r.f_noche), f_madrugada: Number(r.f_madrugada) }));
+      HX.descs = (rd.data || []).map(r => ({ ...r }));
+      if (esResponsable()) {
+        const rp = await supabaseClient.rpc("horas_personas");
+        HX.personas = rp.error ? [] : (rp.data || []);
+      } else HX.personas = [];
+    }
+
+    async function abrirHoras() {
+      document.getElementById("horasModal").style.display = "flex";
+      if (!document.getElementById("hxMes").value) document.getElementById("hxMes").value = hxYm(hxHoy());
+      document.getElementById("hxCuerpo").innerHTML = '<div class="hx-empty">Cargando…</div>';
+      await hxCargar();
+      if (HX.persona === null) HX.persona = esResponsable() ? "todos" : HX.yo;
+      hxPintarPersonas();
+      hxRender();
+    }
+    function hxCerrar() { document.getElementById("horasModal").style.display = "none"; }
+
+    function hxPintarPersonas() {
+      const sel = document.getElementById("hxPersona"), box = document.getElementById("hxPersonaBox");
+      if (!esResponsable()) { box.style.display = "none"; HX.persona = HX.yo; return; }
+      box.style.display = "";
+      const ids = new Set([...HX.personas.map(p => p.id), ...HX.ints.map(x => x.user_id), ...HX.descs.map(x => x.user_id)]);
+      const lista = [...ids].map(id => ({ id, n: hxNombre(id) })).sort((a, b) => a.n.localeCompare(b.n, "es"));
+      sel.innerHTML = `<option value="todos">👥 Todo el equipo</option>` + lista.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${p.id === HX.yo ? " (yo)" : ""}</option>`).join("");
+      sel.value = HX.persona;
+      if (sel.value !== HX.persona) { HX.persona = "todos"; sel.value = "todos"; }
+    }
+    function hxCambiarPersona() { HX.persona = document.getElementById("hxPersona").value; hxRender(); }
+
+    function hxRender() {
+      const c = document.getElementById("hxCuerpo");
+      if (HX.sinTablas) { c.innerHTML = '<div class="hx-empty">Falta preparar la base de datos: ejecuta <b>horas.sql</b> en Supabase y vuelve a abrir.</div>'; return; }
+      const ym = document.getElementById("hxMes").value || hxYm(hxHoy());
+      const resp = esResponsable();
+      let html = "";
+      const pendTodos = HX.ints.filter(x => x.estado === "pendiente");
+
+      if (resp && HX.persona === "todos") {
+        // Contador por persona
+        const ids = [...new Set([...HX.personas.filter(p => p.rol === "tecnico" || HX.ints.some(x => x.user_id === p.id)).map(p => p.id), ...HX.ints.map(x => x.user_id), ...HX.descs.map(x => x.user_id)])];
+        const filas = ids.map(id => ({ id, n: hxNombre(id), saldo: hxSaldo(id), pend: HX.ints.filter(x => x.user_id === id && x.estado === "pendiente") })).sort((a, b) => a.n.localeCompare(b.n, "es"));
+        const total = filas.reduce((s, f) => s + f.saldo, 0);
+        html += `<div class="hx-cards"><div class="hx-card big"><span>Bolsa total del equipo</span><b>${hxH(total)}</b></div>
+          <div class="hx-card"><span>Por validar</span><b>${pendTodos.length}</b></div>
+          <div class="hx-card"><span>Personas</span><b>${filas.length}</b></div></div>`;
+        html += `<div class="hx-btns"><button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Mi intervención</button></div>`;
+        if (pendTodos.length) html += `<div class="hx-sec">Por validar (${pendTodos.length})</div><div class="hx-list">${[...pendTodos].sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)).map(r => hxItemInt(r, true)).join("")}</div>`;
+        html += `<div class="hx-sec">Contador por persona</div><div class="hx-list">` + (filas.length ? filas.map(f => `<div class="hx-item clic" onclick="hxIrPersona('${esc(f.id)}')"><div class="l"><b>${esc(f.n)}</b><span>${f.pend.length ? `${f.pend.length} por validar (${hxH(f.pend.reduce((s, x) => s + x.min_bolsa, 0))})` : "Nada por validar"}</span></div><div class="r"><b>${hxH(f.saldo)}</b><span class="hx-hint" style="margin:0">en bolsa ›</span></div></div>`).join("") : '<div class="hx-empty">Todavía nadie ha apuntado horas.</div>') + `</div>`;
+        html += hxAjustesHtml();
+        c.innerHTML = html; return;
+      }
+
+      const uid = HX.persona;
+      const ini = ym + "-01", sig = (() => { const [y, m] = ym.split("-").map(Number); return m === 12 ? `${y + 1}-01-01` : `${y}-${hxPad(m + 1)}-01`; })();
+      const delMes = HX.ints.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig);
+      const descMes = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig);
+      const saldo = hxSaldo(uid), pend = HX.ints.filter(x => x.user_id === uid && x.estado === "pendiente");
+      const genMes = delMes.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
+      const desMes = descMes.reduce((s, x) => s + x.minutos, 0);
+      const esYo = uid === HX.yo;
+
+      html += `<div class="hx-cards"><div class="hx-card big"><span>${esYo ? "Tu bolsa de descanso" : "Bolsa de " + esc(hxNombre(uid))}</span><b>${hxH(saldo)}</b></div>
+        <div class="hx-card"><span>Por validar</span><b>${hxH(pend.reduce((s, x) => s + x.min_bolsa, 0))}</b></div>
+        <div class="hx-card"><span>${esc(hxMesLabel(ym))}</span><b>+${hxH(genMes)} / −${hxH(desMes)}</b></div></div>`;
+      html += `<div class="hx-btns">`;
+      if (esYo || resp) html += `<button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Intervención</button>`;
+      if (resp) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Apuntar descanso</button>`;
+      html += `<button type="button" class="hx-btn" onclick="hxPdf()">📄 PDF de ${esc(hxMesLabel(ym).toLowerCase())}</button></div>`;
+
+      html += `<div class="hx-sec">Intervenciones de ${esc(hxMesLabel(ym).toLowerCase())}</div><div class="hx-list">`;
+      html += delMes.length ? [...delMes].sort((a, b) => (b.fecha + b.inicio).localeCompare(a.fecha + a.inicio)).map(r => hxItemInt(r, false)).join("") : '<div class="hx-empty">Sin intervenciones este mes.</div>';
+      html += `</div><div class="hx-sec">Descansos de ${esc(hxMesLabel(ym).toLowerCase())}</div><div class="hx-list">`;
+      html += descMes.length ? descMes.map(d => `<div class="hx-item"><div class="l"><b>${hxFechaEs(d.fecha)} · Descanso</b><span>Aprobado por ${esc(d.registrado_por || "—")} el ${hxSello(d.created_at)}${d.nota ? " · " + esc(d.nota) : ""}</span></div><div class="r"><b>−${hxH(d.minutos)}</b><span class="hx-tag descanso">Descanso</span>${resp ? `<button type="button" class="hx-btn no" style="padding:4px 8px;font-size:.7rem" onclick="hxBorrarDesc('${esc(d.id)}')">Quitar</button>` : ""}</div></div>`).join("") : '<div class="hx-empty">Sin descansos este mes.</div>';
+      html += `</div>`;
+      if (resp) html += hxAjustesHtml();
+      c.innerHTML = html;
+    }
+    function hxIrPersona(id) { HX.persona = id; document.getElementById("hxPersona").value = id; hxRender(); }
+    function hxSello(ts) { if (!ts) return "—"; const d = new Date(ts); return `${hxPad(d.getDate())}/${hxPad(d.getMonth() + 1)}/${d.getFullYear()} a las ${hxPad(d.getHours())}:${hxPad(d.getMinutes())}`; }
+
+    function hxItemInt(r, conNombre) {
+      const resp = esResponsable(), mia = r.user_id === HX.yo;
+      const info = [
+        conNombre ? esc(hxNombre(r.user_id)) : "",
+        `${r.inicio}–${r.fin}`, r.aviso ? "Aviso " + esc(r.aviso) : "",
+        `${hxH(r.minutos)} efectivos: ${hxDesglose(r)}`,
+        r.estado === "validada" ? `Validada por ${esc(r.validado_por || "")} el ${hxSello(r.validado_el)}` : "",
+        r.estado === "rechazada" ? `Rechazada por ${esc(r.validado_por || "")}${r.motivo ? ": " + esc(r.motivo) : ""}` : "",
+        r.nota ? esc(r.nota) : ""
+      ].filter(Boolean).join(" · ");
+      let acts = "";
+      if (r.estado === "pendiente" && resp) acts = `<div class="hx-acts"><button type="button" class="hx-btn ok" onclick="event.stopPropagation();hxValidar('${esc(r.id)}')">✔ Validar</button><button type="button" class="hx-btn no" onclick="event.stopPropagation();hxRechazar('${esc(r.id)}')">✖ Rechazar</button></div>`;
+      else if (r.estado !== "pendiente" && resp) acts = `<div class="hx-acts"><button type="button" class="hx-btn" onclick="event.stopPropagation();hxReabrir('${esc(r.id)}')">↺ Volver a pendiente</button></div>`;
+      const editable = r.estado === "pendiente" && (mia || resp);
+      return `<div class="hx-item${editable ? " clic" : ""}" ${editable ? `onclick="hxEditarInt('${esc(r.id)}')"` : ""}><div class="l"><b>${hxFechaEs(r.fecha)}</b><span>${info}</span>${acts}</div><div class="r"><b>+${hxH(r.min_bolsa)}</b><span class="hx-tag ${r.estado}">${r.estado === "pendiente" ? "Por validar" : r.estado}</span></div></div>`;
+    }
+
+    function hxAjustesHtml() {
+      const a = HX.ajustes;
+      return `<div class="hx-sec">Factores (solo responsable)</div>
+        <div class="hx-row">
+          <div class="fg"><label for="hxFDia">09:00–21:00</label><input type="text" inputmode="decimal" id="hxFDia" value="${hxNum(a.f_dia)}"></div>
+          <div class="fg"><label for="hxFNoche">21:00–24:00</label><input type="text" inputmode="decimal" id="hxFNoche" value="${hxNum(a.f_noche)}"></div>
+          <div class="fg"><label for="hxFMad">00:00–09:00</label><input type="text" inputmode="decimal" id="hxFMad" value="${hxNum(a.f_madrugada)}"></div>
+        </div>
+        <p class="hx-hint">El anexo fija ×1,60 de día y ×1,80 de 21:00 a 24:00. La madrugada no la indica: confirma el factor con la empresa. Cambiar un factor solo afecta a las intervenciones nuevas.${a.updated_by ? ` Último cambio: ${esc(a.updated_by)} el ${hxSello(a.updated_at)}.` : ""}</p>
+        <div class="hx-btns"><button type="button" class="hx-btn" onclick="hxGuardarAjustes()">Guardar factores</button></div>`;
+    }
+    async function hxGuardarAjustes() {
+      const leer = id => { const n = parseFloat(String(document.getElementById(id).value).replace(",", ".")); return isFinite(n) && n > 0 && n <= 5 ? Math.round(n * 100) / 100 : null; };
+      const f_dia = leer("hxFDia"), f_noche = leer("hxFNoche"), f_madrugada = leer("hxFMad");
+      if (!f_dia || !f_noche || !f_madrugada) { toast("Cada factor debe ser un número entre 0 y 5, por ejemplo 1,60."); return; }
+      const { error } = await supabaseClient.from("horas_ajustes").update({ f_dia, f_noche, f_madrugada, updated_at: new Date().toISOString(), updated_by: operarioActual }).eq("id", 1);
+      if (error) { toast("No se pudieron guardar los factores: " + error.message); return; }
+      HX.ajustes = { ...HX.ajustes, f_dia, f_noche, f_madrugada, updated_by: operarioActual, updated_at: new Date().toISOString() };
+      toast("Factores guardados. Se aplican a las intervenciones nuevas."); hxRender();
+    }
+
+    // ---- intervención ----
+    function hxNuevaInt() {
+      HX.editId = null;
+      document.getElementById("hxIntTitulo").textContent = (esResponsable() && HX.persona !== "todos" && HX.persona !== HX.yo) ? `Nueva intervención de ${hxNombre(HX.persona)}` : "Nueva intervención";
+      document.getElementById("hxIFecha").value = hxHoy();
+      ["hxIAviso", "hxIInicio", "hxIFin", "hxINota"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("hxIBorrar").style.display = "none";
+      document.getElementById("hxIErr").style.display = "none";
+      hxCalcPreview();
+      document.getElementById("hxIntModal").style.display = "flex";
+    }
+    function hxEditarInt(id) {
+      const r = HX.ints.find(x => x.id === id); if (!r) return;
+      HX.editId = id;
+      document.getElementById("hxIntTitulo").textContent = "Editar intervención" + (r.user_id !== HX.yo ? ` de ${hxNombre(r.user_id)}` : "");
+      document.getElementById("hxIFecha").value = r.fecha; document.getElementById("hxIAviso").value = r.aviso || "";
+      document.getElementById("hxIInicio").value = r.inicio; document.getElementById("hxIFin").value = r.fin;
+      document.getElementById("hxINota").value = r.nota || "";
+      document.getElementById("hxIBorrar").style.display = "";
+      document.getElementById("hxIErr").style.display = "none";
+      hxCalcPreview();
+      document.getElementById("hxIntModal").style.display = "flex";
+    }
+    function hxCerrarInt() { document.getElementById("hxIntModal").style.display = "none"; HX.editId = null; }
+    function hxCalcPreview() {
+      const t = hxTramos(document.getElementById("hxIInicio").value, document.getElementById("hxIFin").value), el = document.getElementById("hxICalc");
+      if (!t) { el.innerHTML = "Pon la hora de inicio y fin."; return; }
+      const a = HX.ajustes, p = [];
+      if (t.dia) p.push(`${t.dia} min ×${hxNum(a.f_dia)}`);
+      if (t.noche) p.push(`${t.noche} min ×${hxNum(a.f_noche)}`);
+      if (t.mad) p.push(`${t.mad} min ×${hxNum(a.f_madrugada)} (madrugada)`);
+      el.innerHTML = `${hxH(t.minutos)} efectivos: ${p.join(" + ")}<br>A la bolsa: <b>${hxH(t.bolsa)}</b> (cuando se valide)`;
+    }
+    async function hxGuardarInt() {
+      const err = document.getElementById("hxIErr"), fail = m => { err.textContent = m; err.style.display = "block"; };
+      err.style.display = "none";
+      const fecha = document.getElementById("hxIFecha").value, inicio = document.getElementById("hxIInicio").value, fin = document.getElementById("hxIFin").value;
+      if (!fecha) return fail("Pon la fecha.");
+      if (!inicio || !fin) return fail("Pon la hora de inicio y la de fin.");
+      if (inicio === fin) return fail("Inicio y fin no pueden ser la misma hora.");
+      const row = { fecha, inicio, fin, aviso: document.getElementById("hxIAviso").value.trim().slice(0, 80), nota: document.getElementById("hxINota").value.trim().slice(0, 200) };
+      const btn = document.getElementById("hxIGuardar"); btn.disabled = true;
+      let res;
+      if (HX.editId) res = await supabaseClient.from("horas_intervenciones").update(row).eq("id", HX.editId);
+      else {
+        if (esResponsable() && HX.persona !== "todos" && HX.persona !== HX.yo) { row.user_id = HX.persona; row.email = hxEmail(HX.persona) || ""; }
+        res = await supabaseClient.from("horas_intervenciones").insert(row);
+      }
+      btn.disabled = false;
+      if (res.error) return fail("No se pudo guardar: " + res.error.message);
+      hxCerrarInt(); await hxCargar(); hxPintarPersonas(); hxRender();
+      toast(esResponsable() ? "Intervención guardada. Valídala para que entre en la bolsa." : "Intervención guardada. Queda pendiente de que el responsable la valide.");
+    }
+    async function hxBorrarInt() {
+      if (!HX.editId || !confirm("¿Eliminar esta intervención?")) return;
+      const { error } = await supabaseClient.from("horas_intervenciones").delete().eq("id", HX.editId);
+      if (error) { toast("No se pudo eliminar: " + error.message); return; }
+      hxCerrarInt(); await hxCargar(); hxRender(); toast("Intervención eliminada.");
+    }
+    async function hxValidar(id) {
+      const { error } = await supabaseClient.from("horas_intervenciones").update({ estado: "validada", motivo: "" }).eq("id", id);
+      if (error) { toast("No se pudo validar: " + error.message); return; }
+      await hxCargar(); hxRender(); toast("Validada: ya suma en su bolsa.");
+    }
+    function hxRechazar(id) {
+      const r = HX.ints.find(x => x.id === id); if (!r) return;
+      HX.rechId = id;
+      document.getElementById("hxRInfo").textContent = `${hxNombre(r.user_id)} · ${hxFechaEs(r.fecha)} · ${r.inicio}–${r.fin}`;
+      document.getElementById("hxRMotivo").value = "";
+      document.getElementById("hxRechModal").style.display = "flex";
+    }
+    function hxCerrarRech() { document.getElementById("hxRechModal").style.display = "none"; HX.rechId = null; }
+    async function hxConfirmarRech() {
+      if (!HX.rechId) return;
+      const { error } = await supabaseClient.from("horas_intervenciones").update({ estado: "rechazada", motivo: document.getElementById("hxRMotivo").value.trim().slice(0, 200) }).eq("id", HX.rechId);
+      if (error) { toast("No se pudo rechazar: " + error.message); return; }
+      hxCerrarRech(); await hxCargar(); hxRender(); toast("Intervención rechazada.");
+    }
+    async function hxReabrir(id) {
+      if (!confirm("¿Volver a dejarla pendiente? Dejará de contar en la bolsa hasta que se valide otra vez.")) return;
+      const { error } = await supabaseClient.from("horas_intervenciones").update({ estado: "pendiente" }).eq("id", id);
+      if (error) { toast("No se pudo cambiar: " + error.message); return; }
+      await hxCargar(); hxRender();
+    }
+
+    // ---- descanso ----
+    function hxNuevoDesc() {
+      if (!esResponsable() || HX.persona === "todos") return;
+      document.getElementById("hxDPara").textContent = `Para ${hxNombre(HX.persona)}. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.`;
+      document.getElementById("hxDFecha").value = hxHoy(); document.getElementById("hxDHoras").value = ""; document.getElementById("hxDNota").value = "";
+      document.getElementById("hxDErr").style.display = "none";
+      document.getElementById("hxDescModal").style.display = "flex";
+    }
+    function hxCerrarDesc() { document.getElementById("hxDescModal").style.display = "none"; }
+    async function hxGuardarDesc() {
+      const err = document.getElementById("hxDErr"), fail = m => { err.textContent = m; err.style.display = "block"; };
+      err.style.display = "none";
+      const fecha = document.getElementById("hxDFecha").value, minutos = hxParseHoras(document.getElementById("hxDHoras").value);
+      if (!fecha) return fail("Pon la fecha del descanso.");
+      if (!(minutos > 0)) return fail("Escribe las horas, por ejemplo 8 o 2:30.");
+      const saldo = hxSaldo(HX.persona);
+      if (minutos > saldo && !confirm(`Su bolsa es de ${hxH(saldo)} y vas a restar ${hxH(minutos)}. Quedará en negativo. ¿Seguir?`)) return;
+      const btn = document.getElementById("hxDGuardar"); btn.disabled = true;
+      const { error } = await supabaseClient.from("horas_descansos").insert({ user_id: HX.persona, email: hxEmail(HX.persona) || "", fecha, minutos, nota: document.getElementById("hxDNota").value.trim().slice(0, 200) });
+      btn.disabled = false;
+      if (error) return fail("No se pudo guardar: " + error.message);
+      hxCerrarDesc(); await hxCargar(); hxRender(); toast(`Descanso aprobado: −${hxH(minutos)}.`);
+    }
+    async function hxBorrarDesc(id) {
+      if (!confirm("¿Quitar este descanso? Las horas vuelven a su bolsa.")) return;
+      const { error } = await supabaseClient.from("horas_descansos").delete().eq("id", id);
+      if (error) { toast("No se pudo quitar: " + error.message); return; }
+      await hxCargar(); hxRender();
+    }
+
+    // ---- PDF mensual (formato del anexo operativo) ----
+    function hxPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { toast("No se pudo cargar el generador de PDF. Comprueba la conexión y recarga."); return; }
+      const uid = HX.persona, ym = document.getElementById("hxMes").value || hxYm(hxHoy());
+      const [y, m] = ym.split("-").map(Number), ini = ym + "-01", sig = m === 12 ? `${y + 1}-01-01` : `${y}-${hxPad(m + 1)}-01`;
+      const ultimo = new Date(y, m, 0).getDate();
+      const ints = HX.ints.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig && x.estado !== "rechazada").sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio));
+      const descs = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const saldoIni = hxSaldo(uid, ini);
+      const generado = ints.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
+      const disfrutado = descs.reduce((s, x) => s + x.minutos, 0);
+      const pendientes = ints.filter(x => x.estado === "pendiente");
+      const saldoFin = saldoIni + generado - disfrutado;
+      const validadores = [...new Set(ints.filter(x => x.validado_por).map(x => x.validado_por).concat(descs.map(d => d.registrado_por)).filter(Boolean))];
+
+      const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const W = 210, M = 14; let yy = 16;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+      doc.text("ANEXO OPERATIVO — REGISTRO DE INTERVENCIONES Y BOLSA", W / 2, yy, { align: "center" }); yy += 6;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+      doc.text("Este modelo forma parte del procedimiento de aplicación del acuerdo y permite acreditar el tiempo efectivo y su compensación.", W / 2, yy, { align: "center", maxWidth: W - 2 * M }); yy += 8;
+      doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 9, cellPadding: 2 },
+        body: [
+          [{ content: "Trabajador/a", styles: { fontStyle: "bold" } }, `${hxNombre(uid)} (${hxEmail(uid) || ""})`, { content: "Periodo", styles: { fontStyle: "bold" } }, `01/${hxPad(m)}/${y} a ${ultimo}/${hxPad(m)}/${y}`],
+          [{ content: "Responsable", styles: { fontStyle: "bold" } }, validadores.join(", ") || "", { content: "Saldo inicial", styles: { fontStyle: "bold" } }, hxHM(saldoIni)]
+        ], columnStyles: { 0: { cellWidth: 28 }, 2: { cellWidth: 26 } } });
+      yy = doc.lastAutoTable.finalY + 5;
+      const filas = ints.map(r => [
+        hxFechaEs(r.fecha), r.aviso || "", r.inicio, r.fin,
+        (r.estado === "validada" ? `Validada por ${r.validado_por || ""} el ${hxSello(r.validado_el)}` : "PENDIENTE DE VALIDAR (no suma)") + (r.nota ? `\n${r.nota}` : "") + (r.min_madrugada ? `\nIncluye ${r.min_madrugada} min de 00:00 a 09:00` : ""),
+        String(r.minutos), hxFactorTxt(r), r.estado === "validada" ? String(r.min_bolsa) : `(${r.min_bolsa})`
+      ]);
+      doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid",
+        head: [["Fecha", "Aviso", "Inicio", "Fin", "Autoriza / incidencia", "Minutos efectivos", "Factor", "Minutos a bolsa"]],
+        body: filas.length ? filas : [[{ content: "Sin intervenciones en el periodo", colSpan: 8, styles: { halign: "center", textColor: [120, 120, 120] } }]],
+        styles: { fontSize: 8, cellPadding: 1.8, valign: "middle" }, headStyles: { fillColor: [21, 29, 47], textColor: 255, fontStyle: "bold", halign: "center" },
+        columnStyles: { 0: { cellWidth: 18 }, 1: { cellWidth: 20 }, 2: { cellWidth: 12, halign: "center" }, 3: { cellWidth: 12, halign: "center" }, 5: { cellWidth: 18, halign: "right" }, 6: { cellWidth: 18, halign: "center" }, 7: { cellWidth: 18, halign: "right" } },
+        foot: filas.length ? [["", "", "", "", "Total validado", String(ints.filter(x => x.estado === "validada").reduce((s, x) => s + x.minutos, 0)), "", String(generado)]] : undefined,
+        footStyles: { fillColor: [235, 240, 245], textColor: 20, fontStyle: "bold" } });
+      yy = doc.lastAutoTable.finalY + 5;
+      doc.setFontSize(8); doc.setFont("helvetica", "italic");
+      const regla = `Regla de cálculo: minutos efectivos × ${hxNum(HX.ajustes.f_dia)} entre las 09:00 y las 21:00; minutos efectivos × ${hxNum(HX.ajustes.f_noche)} entre las 21:00 y las 24:00, salvo criterio convencional más favorable. De 00:00 a 09:00 se aplica × ${hxNum(HX.ajustes.f_madrugada)}.`;
+      const rl = doc.splitTextToSize(regla, W - 2 * M); doc.text(rl, M, yy); yy += rl.length * 3.6 + 3;
+      if (descs.length) {
+        doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 8, cellPadding: 1.8 },
+          head: [["Descanso disfrutado", "Horas", "Aprobado por", "Fecha y hora de aprobación", "Nota"]], headStyles: { fillColor: [21, 29, 47], textColor: 255 },
+          body: descs.map(d => [hxFechaEs(d.fecha), hxHM(d.minutos), d.registrado_por || "", hxSello(d.created_at), d.nota || ""]) });
+        yy = doc.lastAutoTable.finalY + 5;
+      }
+      doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 9.5, cellPadding: 2.2 },
+        body: [["Total generado este mes", hxHM(generado)], ["Descanso disfrutado", hxHM(disfrutado)], [{ content: "Saldo final", styles: { fontStyle: "bold" } }, { content: hxHM(saldoFin), styles: { fontStyle: "bold" } }], ["Fecha límite estimada de disfrute", "____ / ____ / ______"]],
+        columnStyles: { 0: { cellWidth: 80 }, 1: { halign: "right" } } });
+      yy = doc.lastAutoTable.finalY + 4;
+      if (pendientes.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.text(`Hay ${pendientes.length} intervención(es) pendiente(s) de validar (${hxHM(pendientes.reduce((s, x) => s + x.min_bolsa, 0))} a bolsa) que no suman en este saldo.`, M, yy); yy += 6; }
+      yy = Math.max(yy + 14, 250); if (yy > 270) { doc.addPage(); yy = 40; }
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+      doc.line(M, yy, M + 75, yy); doc.line(W - M - 75, yy, W - M, yy);
+      doc.text("Validación del responsable", M, yy + 5); doc.text("Firma del trabajador/a", W - M - 75, yy + 5);
+      doc.setFontSize(7); doc.setTextColor(130);
+      doc.text(`Generado con Stock Hoopo el ${hxSello(new Date().toISOString())}`, M, 290);
+      doc.save(`horas-${hxNombre(uid).replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g, "-")}-${ym}.pdf`);
     }
 
     comprobarSesion();
