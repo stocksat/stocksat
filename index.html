@@ -3183,11 +3183,16 @@
       return p.join(" + ");
     }
     const hxUid = () => HX.yo;
+    // Nombre legible a partir del correo (david.villa@… → David Villa); si tiene etiqueta (p. ej. ROVIRA), se añade
+    function hxNombreDeEmail(e) {
+      const b = String(e || "").split("@")[0].replace(/[._-]+/g, " ").replace(/\d+/g, "").trim();
+      return b ? b.replace(/\b\p{L}/gu, c => c.toUpperCase()) : (e || "—");
+    }
     function hxNombre(uid) {
       const p = HX.personas.find(x => x.id === uid);
-      if (p) return p.etiqueta || p.email.split("@")[0];
+      if (p) { const n = hxNombreDeEmail(p.email), et = (p.etiqueta || "").trim(); return et && et.toUpperCase() !== "CREADOR" && !n.toUpperCase().includes(et.toUpperCase()) ? `${n} (${et})` : n; }
       const r = HX.ints.find(x => x.user_id === uid) || HX.descs.find(x => x.user_id === uid);
-      return r && r.email ? r.email.split("@")[0] : (uid === HX.yo ? (operarioActual || "yo").split("@")[0] : "—");
+      return hxNombreDeEmail(r && r.email ? r.email : (uid === HX.yo ? operarioActual : ""));
     }
     function hxEmail(uid) {
       const p = HX.personas.find(x => x.id === uid);
