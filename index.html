@@ -862,6 +862,14 @@
     #hxMes, #horasModal input[type="date"], #hxIntModal input[type="date"], #hxDescModal input[type="date"] { color-scheme: dark; }
     #horasModal input::-webkit-calendar-picker-indicator, #hxIntModal input::-webkit-calendar-picker-indicator, #hxDescModal input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 1; cursor: pointer; }
     .hx-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .hx-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .hx-cal-h { font-size: .7rem; text-align: center; opacity: .7; padding: 4px 0; }
+    .hx-cal-d { min-height: 64px; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 3px; font-size: .75rem; overflow: hidden; }
+    .hx-cal-d.vacio { border-style: dashed; opacity: .3; }
+    .hx-cal-d.hoy { border-color: #f5b400; }
+    .hx-cal-chip { font-size: .65rem; border-radius: 4px; padding: 1px 4px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hx-cal-chip.aprobado { background: rgba(60,160,90,.35); }
+    .hx-cal-chip.pendiente { background: rgba(245,180,0,.35); }
     .hx-btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.06); color: white; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .hx-btn.pri { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
     .hx-btn.ok { background: rgba(52,211,153,0.15); color: #34d399; border-color: rgba(52,211,153,0.45); }
@@ -3142,7 +3150,7 @@
     // Cada técnico apunta sus intervenciones; el responsable las valida (entran en la bolsa)
     // y apunta los descansos que da (se restan). Minutos por franja y minutos a bolsa los
     // calcula el servidor (horas.sql), aquí solo se muestran y se previsualizan.
-    const HX = { ajustes: { f_dia: 1.6, f_noche: 1.8, f_madrugada: 1.8 }, ints: [], descs: [], personas: [], persona: null, sinTablas: false, cargando: false, editId: null, rechId: null };
+    const HX = { ajustes: { f_dia: 1.6, f_noche: 1.8, f_madrugada: 1.8 }, ints: [], descs: [], personas: [], persona: null, sinTablas: false, cargando: false, editId: null, rechId: null, cal: false };
 
     const hxPad = n => String(n).padStart(2, "0");
     const hxHoy = () => { const d = new Date(); return `${d.getFullYear()}-${hxPad(d.getMonth() + 1)}-${hxPad(d.getDate())}`; };
@@ -3268,6 +3276,7 @@
       if (HX.sinTablas) { c.innerHTML = '<div class="hx-empty">Falta preparar la base de datos: ejecuta <b>horas.sql</b> en Supabase y vuelve a abrir.</div>'; return; }
       hxPintarMeses();
       const ym = document.getElementById("hxMes").value || hxYm(hxHoy());
+      if (HX.cal) { c.innerHTML = hxCalHtml(ym); return; }
       const resp = esResponsable();
       let html = "";
       const pendTodos = HX.ints.filter(x => x.estado === "pendiente");
@@ -3280,7 +3289,7 @@
         html += `<div class="hx-cards"><div class="hx-card big"><span>Bolsa total del equipo</span><b>${hxH(total)}</b></div>
           <div class="hx-card"><span>Por validar</span><b>${pendTodos.length}</b></div>
           <div class="hx-card"><span>Personas</span><b>${filas.length}</b></div></div>`;
-        html += `<div class="hx-btns"><button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Mi intervención</button></div>`;
+        html += `<div class="hx-btns"><button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Mi intervención</button><button type="button" class="hx-btn" onclick="hxToggleCal()">📅 Calendario del equipo</button></div>`;
         if (pendTodos.length) html += `<div class="hx-sec">Por validar (${pendTodos.length})</div><div class="hx-list">${[...pendTodos].sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)).map(r => hxItemInt(r, true)).join("")}</div>`;
         const descPend = HX.descs.filter(x => x.estado === "pendiente"); if (descPend.length) html += `<div class="hx-sec">Descansos por aprobar (${descPend.length})</div><div class="hx-list">${descPend.map(d => hxItemDesc(d, true)).join("")}</div>`;
         html += `<div class="hx-sec">Contador por persona</div><div class="hx-list">` + (filas.length ? filas.map(f => `<div class="hx-item clic" onclick="hxIrPersona('${esc(f.id)}')"><div class="l"><b>${esc(f.n)}</b><span>${f.pend.length ? `${f.pend.length} por validar (${hxH(f.pend.reduce((s, x) => s + x.min_bolsa, 0))})` : "Nada por validar"}</span></div><div class="r"><b>${hxH(f.saldo)}</b><span class="hx-hint" style="margin:0">en bolsa ›</span></div></div>`).join("") : '<div class="hx-empty">Todavía nadie ha apuntado horas.</div>') + `</div>`;
@@ -3300,7 +3309,7 @@
       html += `<div class="hx-cards"><div class="hx-card big"><span>${esYo ? "Tu bolsa de descanso" : "Bolsa de " + esc(hxNombre(uid))}</span><b>${hxH(saldo)}</b></div>
         <div class="hx-card"><span>Por validar</span><b>${hxH(pend.reduce((s, x) => s + x.min_bolsa, 0))}</b></div>
         <div class="hx-card"><span>${esc(hxMesLabel(ym))}</span><b>+${hxH(genMes)} / −${hxH(desMes)}</b></div></div>`;
-      html += `<div class="hx-btns">`;
+      html += `<div class="hx-btns"><button type="button" class="hx-btn" onclick="hxToggleCal()">📅 Calendario del equipo</button>`;
       if (esYo || resp) html += `<button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Intervención</button>`;
       if (resp) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Apuntar descanso</button>`;
       else if (esYo) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Pedir descanso</button>`;
@@ -3324,6 +3333,23 @@
       else if (ok && resp) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Quitar</button>`;
       else if (!ok && mia) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Cancelar</button>`;
       return `<div class="hx-item"><div class="l"><b>${hxFechaEs(d.fecha)} · Descanso</b><span>${quien}${info ? " · " + info : ""}</span></div><div class="r"><b>−${hxH(d.minutos)}</b><span class="hx-tag descanso">${ok ? "Descanso" : "Pendiente"}</span>${acts}</div></div>`;
+    }
+    function hxToggleCal() { HX.cal = !HX.cal; hxRender(); }
+    function hxCalHtml(ym) {
+      const [y, m] = ym.split("-").map(Number), dias = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+      const hoy = hxHoy();
+      let h = `<div class="hx-btns"><button type="button" class="hx-btn" onclick="hxToggleCal()">‹ Volver al detalle</button></div>`;
+      h += `<div class="hx-sec">Calendario del equipo · ${esc(hxMesLabel(ym))}</div>`;
+      h += `<p class="hx-hint">Verde: descanso aprobado. Amarillo: pedido, pendiente de aprobar.</p><div class="hx-cal">`;
+      h += ["L","M","X","J","V","S","D"].map(d => `<div class="hx-cal-h">${d}</div>`).join("");
+      for (let i = 0; i < off; i++) h += `<div class="hx-cal-d vacio"></div>`;
+      for (let d = 1; d <= dias; d++) {
+        const f = `${ym}-${hxPad(d)}`;
+        const items = HX.descs.filter(x => x.fecha === f).sort((a, b) => (a.estado > b.estado ? 1 : -1));
+        const chips = items.map(x => `<div class="hx-cal-chip ${x.estado}" title="${esc(hxNombre(x.user_id))} · ${hxH(x.minutos)} · ${x.estado === "aprobado" ? "aprobado" : "pendiente"}">${esc(hxNombre(x.user_id).split(" ")[0])} · ${hxH(x.minutos)}${x.estado === "pendiente" ? " ⏳" : ""}</div>`).join("");
+        h += `<div class="hx-cal-d${f === hoy ? " hoy" : ""}"><b>${d}</b>${chips}</div>`;
+      }
+      return h + `</div>`;
     }
     function hxIrPersona(id) { HX.persona = id; document.getElementById("hxPersona").value = id; hxRender(); }
     function hxSello(ts) { if (!ts) return "—"; const d = new Date(ts); return `${hxPad(d.getDate())}/${hxPad(d.getMonth() + 1)}/${d.getFullYear()} a las ${hxPad(d.getHours())}:${hxPad(d.getMinutes())}`; }
