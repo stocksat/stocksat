@@ -1198,7 +1198,7 @@
       <div class="fg"><label for="hxDFecha">Fecha del descanso</label><input type="date" id="hxDFecha"></div>
       <div class="fg"><label for="hxDHoras">Horas (8, 4,5 o 2:30)</label><input type="text" id="hxDHoras" inputmode="decimal" placeholder="8"></div>
       <div class="fg"><label for="hxDNota">Nota (opcional)</label><input type="text" id="hxDNota" maxlength="200" placeholder="Ej. viernes libre"></div>
-      <p class="hx-hint">Se resta de su bolsa al guardar y queda registrado con tu nombre, fecha y hora.</p>
+      <p class="hx-hint" id="hxDAviso"></p>
       <p class="hx-err" id="hxDErr"></p>
       <div class="modal-btns">
         <button type="button" class="m-btn m-cancel" onclick="hxCerrarDesc()">Cerrar</button>
@@ -3206,7 +3206,7 @@
     function hxSaldo(uid, hasta) { // hasta: 'YYYY-MM-DD' exclusivo (opcional)
       const ok = x => x.user_id === uid && (!hasta || x.fecha < hasta);
       const gen = HX.ints.filter(x => ok(x) && x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
-      const des = HX.descs.filter(ok).reduce((s, x) => s + x.minutos, 0);
+      const des = HX.descs.filter(x => ok(x) && x.estado === "aprobado").reduce((s, x) => s + x.minutos, 0);
       return gen - des;
     }
 
@@ -3282,6 +3282,7 @@
           <div class="hx-card"><span>Personas</span><b>${filas.length}</b></div></div>`;
         html += `<div class="hx-btns"><button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Mi intervención</button></div>`;
         if (pendTodos.length) html += `<div class="hx-sec">Por validar (${pendTodos.length})</div><div class="hx-list">${[...pendTodos].sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio)).map(r => hxItemInt(r, true)).join("")}</div>`;
+        const descPend = HX.descs.filter(x => x.estado === "pendiente"); if (descPend.length) html += `<div class="hx-sec">Descansos por aprobar (${descPend.length})</div><div class="hx-list">${descPend.map(d => hxItemDesc(d, true)).join("")}</div>`;
         html += `<div class="hx-sec">Contador por persona</div><div class="hx-list">` + (filas.length ? filas.map(f => `<div class="hx-item clic" onclick="hxIrPersona('${esc(f.id)}')"><div class="l"><b>${esc(f.n)}</b><span>${f.pend.length ? `${f.pend.length} por validar (${hxH(f.pend.reduce((s, x) => s + x.min_bolsa, 0))})` : "Nada por validar"}</span></div><div class="r"><b>${hxH(f.saldo)}</b><span class="hx-hint" style="margin:0">en bolsa ›</span></div></div>`).join("") : '<div class="hx-empty">Todavía nadie ha apuntado horas.</div>') + `</div>`;
         html += hxAjustesHtml();
         c.innerHTML = html; return;
@@ -3293,7 +3294,7 @@
       const descMes = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig);
       const saldo = hxSaldo(uid), pend = HX.ints.filter(x => x.user_id === uid && x.estado === "pendiente");
       const genMes = delMes.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
-      const desMes = descMes.reduce((s, x) => s + x.minutos, 0);
+      const desMes = descMes.filter(x => x.estado === "aprobado").reduce((s, x) => s + x.minutos, 0);
       const esYo = uid === HX.yo;
 
       html += `<div class="hx-cards"><div class="hx-card big"><span>${esYo ? "Tu bolsa de descanso" : "Bolsa de " + esc(hxNombre(uid))}</span><b>${hxH(saldo)}</b></div>
@@ -3302,15 +3303,27 @@
       html += `<div class="hx-btns">`;
       if (esYo || resp) html += `<button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Intervención</button>`;
       if (resp) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Apuntar descanso</button>`;
+      else if (esYo) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Pedir descanso</button>`;
       html += `<button type="button" class="hx-btn" onclick="hxPdf()">📄 PDF de ${esc(hxMesLabel(ym).toLowerCase())}</button></div>`;
 
       html += `<div class="hx-sec">Intervenciones de ${esc(hxMesLabel(ym).toLowerCase())}</div><div class="hx-list">`;
       html += delMes.length ? [...delMes].sort((a, b) => (b.fecha + b.inicio).localeCompare(a.fecha + a.inicio)).map(r => hxItemInt(r, false)).join("") : '<div class="hx-empty">Sin intervenciones este mes.</div>';
       html += `</div><div class="hx-sec">Descansos de ${esc(hxMesLabel(ym).toLowerCase())}</div><div class="hx-list">`;
-      html += descMes.length ? descMes.map(d => `<div class="hx-item"><div class="l"><b>${hxFechaEs(d.fecha)} · Descanso</b><span>Aprobado por ${esc(d.registrado_por || "—")} el ${hxSello(d.created_at)}${d.nota ? " · " + esc(d.nota) : ""}</span></div><div class="r"><b>−${hxH(d.minutos)}</b><span class="hx-tag descanso">Descanso</span>${resp ? `<button type="button" class="hx-btn no" style="padding:4px 8px;font-size:.7rem" onclick="hxBorrarDesc('${esc(d.id)}')">Quitar</button>` : ""}</div></div>`).join("") : '<div class="hx-empty">Sin descansos este mes.</div>';
+      html += descMes.length ? [...descMes].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(d => hxItemDesc(d, false)).join("") : '<div class="hx-empty">Sin descansos este mes.</div>';
       html += `</div>`;
       if (resp) html += hxAjustesHtml();
       c.innerHTML = html;
+    }
+    function hxItemDesc(d, conNombre) {
+      const resp = esResponsable(), mia = d.user_id === HX.yo, ok = d.estado === "aprobado";
+      const quien = ok ? `Aprobado por ${esc(d.aprobado_por || d.registrado_por || "—")} el ${hxSello(d.aprobado_el || d.created_at)}` : `Pedido el ${hxSello(d.solicitado_el || d.created_at)} · pendiente de aprobación`;
+      const info = [conNombre ? esc(hxNombre(d.user_id)) : "", d.nota ? esc(d.nota) : ""].filter(Boolean).join(" · ");
+      const bt = 'style="padding:4px 8px;font-size:.7rem"';
+      let acts = "";
+      if (!ok && resp) acts = `<button type="button" class="hx-btn ok" ${bt} onclick="event.stopPropagation();hxAprobarDesc('${esc(d.id)}')">✔ Aprobar</button> <button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">✖ Rechazar</button>`;
+      else if (ok && resp) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Quitar</button>`;
+      else if (!ok && mia) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Cancelar</button>`;
+      return `<div class="hx-item"><div class="l"><b>${hxFechaEs(d.fecha)} · Descanso</b><span>${quien}${info ? " · " + info : ""}</span></div><div class="r"><b>−${hxH(d.minutos)}</b><span class="hx-tag descanso">${ok ? "Descanso" : "Pendiente"}</span>${acts}</div></div>`;
     }
     function hxIrPersona(id) { HX.persona = id; document.getElementById("hxPersona").value = id; hxRender(); }
     function hxSello(ts) { if (!ts) return "—"; const d = new Date(ts); return `${hxPad(d.getDate())}/${hxPad(d.getMonth() + 1)}/${d.getFullYear()} a las ${hxPad(d.getHours())}:${hxPad(d.getMinutes())}`; }
@@ -3440,8 +3453,11 @@
 
     // ---- descanso ----
     function hxNuevoDesc() {
-      if (!esResponsable() || HX.persona === "todos") return;
-      document.getElementById("hxDPara").textContent = `Para ${hxNombre(HX.persona)}. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.`;
+      if (HX.persona === "todos" || (!esResponsable() && HX.persona !== HX.yo)) return;
+      const resp = esResponsable();
+      document.getElementById("hxDPara").textContent = resp ? `Para ${hxNombre(HX.persona)}. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.` : `Para ti. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.`;
+      document.getElementById("hxDAviso").textContent = resp ? "Se resta de su bolsa al guardar y queda registrado con tu nombre, fecha y hora." : "Queda pendiente. Se resta de tu bolsa cuando el responsable lo apruebe.";
+      document.getElementById("hxDGuardar").textContent = resp ? "Aprobar y restar" : "Pedir descanso";
       document.getElementById("hxDFecha").value = hxHoy(); document.getElementById("hxDHoras").value = ""; document.getElementById("hxDNota").value = "";
       document.getElementById("hxDErr").style.display = "none";
       document.getElementById("hxDescModal").style.display = "flex";
@@ -3454,15 +3470,20 @@
       if (!fecha) return fail("Pon la fecha del descanso.");
       if (!(minutos > 0)) return fail("Escribe las horas, por ejemplo 8 o 2:30.");
       const saldo = hxSaldo(HX.persona);
-      if (minutos > saldo && !confirm(`Su bolsa es de ${hxH(saldo)} y vas a restar ${hxH(minutos)}. Quedará en negativo. ¿Seguir?`)) return;
+      if (esResponsable() && minutos > saldo && !confirm(`Su bolsa es de ${hxH(saldo)} y vas a restar ${hxH(minutos)}. Quedará en negativo. ¿Seguir?`)) return;
       const btn = document.getElementById("hxDGuardar"); btn.disabled = true;
-      const { error } = await supabaseClient.from("horas_descansos").insert({ user_id: HX.persona, email: hxEmail(HX.persona) || "", fecha, minutos, nota: document.getElementById("hxDNota").value.trim().slice(0, 200) });
+      const { error } = await supabaseClient.from("horas_descansos").insert({ user_id: HX.persona, email: hxEmail(HX.persona) || "", fecha, minutos, estado: esResponsable() ? "aprobado" : "pendiente", nota: document.getElementById("hxDNota").value.trim().slice(0, 200) });
       btn.disabled = false;
       if (error) return fail("No se pudo guardar: " + error.message);
-      hxCerrarDesc(); await hxCargar(); hxRender(); toast(`Descanso aprobado: −${hxH(minutos)}.`);
+      hxCerrarDesc(); await hxCargar(); hxRender(); toast(esResponsable() ? `Descanso aprobado: −${hxH(minutos)}.` : "Descanso pedido. Queda pendiente de que lo apruebe el responsable.");
+    }
+    async function hxAprobarDesc(id) {
+      const { error } = await supabaseClient.from("horas_descansos").update({ estado: "aprobado" }).eq("id", id);
+      if (error) { toast("No se pudo aprobar: " + error.message); return; }
+      await hxCargar(); hxRender(); toast("Descanso aprobado.");
     }
     async function hxBorrarDesc(id) {
-      if (!confirm("¿Quitar este descanso? Las horas vuelven a su bolsa.")) return;
+      if (!confirm("¿Quitar este descanso? Si estaba aprobado, las horas vuelven a su bolsa.")) return;
       const { error } = await supabaseClient.from("horas_descansos").delete().eq("id", id);
       if (error) { toast("No se pudo quitar: " + error.message); return; }
       await hxCargar(); hxRender();
@@ -3475,14 +3496,14 @@
       const [y, m] = ym.split("-").map(Number), ini = ym + "-01", sig = m === 12 ? `${y + 1}-01-01` : `${y}-${hxPad(m + 1)}-01`;
       const ultimo = new Date(y, m, 0).getDate();
       const ints = HX.ints.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig && x.estado !== "rechazada").sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio));
-      const descs = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const descs = HX.descs.filter(x => x.user_id === uid && x.fecha >= ini && x.fecha < sig && x.estado === "aprobado").sort((a, b) => a.fecha.localeCompare(b.fecha));
       const saldoIni = hxSaldo(uid, ini);
       const generado = ints.filter(x => x.estado === "validada").reduce((s, x) => s + x.min_bolsa, 0);
       const disfrutado = descs.reduce((s, x) => s + x.minutos, 0);
       const pendientes = ints.filter(x => x.estado === "pendiente");
       const minPend = pendientes.reduce((s, x) => s + x.min_bolsa, 0);
       const saldoFin = saldoIni + generado - disfrutado;
-      const validadores = [...new Set(ints.filter(x => x.validado_por).map(x => x.validado_por).concat(descs.map(d => d.registrado_por)).filter(Boolean))];
+      const validadores = [...new Set(ints.filter(x => x.validado_por).map(x => x.validado_por).concat(descs.map(d => d.aprobado_por || d.registrado_por)).filter(Boolean))];
 
       const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: "mm", format: "a4" });
       const W = 210, M = 14; let yy = 16;
@@ -3515,7 +3536,7 @@
       if (descs.length) {
         doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 8, cellPadding: 1.8 },
           head: [["Descanso disfrutado", "Horas", "Aprobado por", "Fecha y hora de aprobación", "Nota"]], headStyles: { fillColor: [21, 29, 47], textColor: 255 },
-          body: descs.map(d => [hxFechaEs(d.fecha), hxHM(d.minutos), d.registrado_por || "", hxSello(d.created_at), d.nota || ""]) });
+          body: descs.map(d => [hxFechaEs(d.fecha), hxHM(d.minutos), d.aprobado_por || d.registrado_por || "", hxSello(d.aprobado_el || d.created_at), d.nota || ""]) });
         yy = doc.lastAutoTable.finalY + 5;
       }
       doc.autoTable({ startY: yy, margin: { left: M, right: M }, theme: "grid", styles: { fontSize: 9.5, cellPadding: 2.2 },
