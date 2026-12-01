@@ -120,6 +120,7 @@
       cursor: pointer;
       position: relative;
     }
+    .hx-badge-txt { font-size: 0.72rem; font-weight: 700; margin-left: 2px; }
     .papelera-count {
       position: absolute;
       top: -6px;
@@ -909,7 +910,7 @@
     <div class="header-right">
       <button type="button" id="papeleraBadge" class="papelera-badge" onclick="openPapeleraModal()" title="Papelera de material borrado">🗑️<span id="papeleraCount" class="papelera-count" style="display:none;">0</span></button>
       <button type="button" id="operarioBadge" class="operario-badge" onclick="cerrarSesion()" title="Cerrar sesión">👤</button>
-      <button type="button" id="horasBadge" class="papelera-badge" onclick="abrirHoras()" title="Horas extra de guardia">⏱️</button>
+      <button type="button" id="horasBadge" class="papelera-badge" onclick="abrirHoras()" title="Horas extra de guardia">⏱️ <span class="hx-badge-txt">Horas extra</span></button>
       <button type="button" class="papelera-badge" onclick="exportarBackupCompleto()" title="Descargar copia de seguridad de todo">💾</button>
       <span id="lowBadge" class="badge-alert">0 REPONER</span>
     </div>
