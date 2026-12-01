@@ -1,7 +1,7 @@
 // Service worker de Stock Hoopo.
 // La app siempre intenta cargar la última versión de la red; la copia guardada
 // solo se usa si no hay cobertura. Los datos (Supabase) nunca se guardan aquí.
-const CACHE = 'stock-v10';
+const CACHE = 'stock-v11';
 const SHELL = ['./', './index.html', './manifest.webmanifest'];
 const OPCIONALES = ['./icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

@@ -3311,7 +3311,7 @@
         <div class="hx-card"><span>${esc(hxMesLabel(ym))}</span><b>+${hxH(genMes)} / −${hxH(desMes)}</b></div></div>`;
       html += `<div class="hx-btns"><button type="button" class="hx-btn" onclick="hxToggleCal()">📅 Calendario del equipo</button>`;
       if (esYo || resp) html += `<button type="button" class="hx-btn pri" onclick="hxNuevaInt()">➕ Intervención</button>`;
-      if (resp) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Apuntar descanso</button>`;
+      if (resp && !esYo) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Apuntar descanso</button>`;
       else if (esYo) html += `<button type="button" class="hx-btn" onclick="hxNuevoDesc()">🛌 Pedir descanso</button>`;
       html += `<button type="button" class="hx-btn" onclick="hxPdf()">📄 PDF de ${esc(hxMesLabel(ym).toLowerCase())}</button></div>`;
 
@@ -3329,7 +3329,7 @@
       const info = [conNombre ? esc(hxNombre(d.user_id)) : "", d.nota ? esc(d.nota) : ""].filter(Boolean).join(" · ");
       const bt = 'style="padding:4px 8px;font-size:.7rem"';
       let acts = "";
-      if (!ok && resp) acts = `<button type="button" class="hx-btn ok" ${bt} onclick="event.stopPropagation();hxAprobarDesc('${esc(d.id)}')">✔ Aprobar</button> <button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">✖ Rechazar</button>`;
+      if (!ok && resp && d.user_id !== HX.yo) acts = `<button type="button" class="hx-btn ok" ${bt} onclick="event.stopPropagation();hxAprobarDesc('${esc(d.id)}')">✔ Aprobar</button> <button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">✖ Rechazar</button>`;
       else if (ok && resp) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Quitar</button>`;
       else if (!ok && mia) acts = `<button type="button" class="hx-btn no" ${bt} onclick="event.stopPropagation();hxBorrarDesc('${esc(d.id)}')">Cancelar</button>`;
       return `<div class="hx-item"><div class="l"><b>${hxFechaEs(d.fecha)} · Descanso</b><span>${quien}${info ? " · " + info : ""}</span></div><div class="r"><b>−${hxH(d.minutos)}</b><span class="hx-tag descanso">${ok ? "Descanso" : "Pendiente"}</span>${acts}</div></div>`;
@@ -3480,7 +3480,7 @@
     // ---- descanso ----
     function hxNuevoDesc() {
       if (HX.persona === "todos" || (!esResponsable() && HX.persona !== HX.yo)) return;
-      const resp = esResponsable();
+      const resp = esResponsable() && HX.persona !== HX.yo;
       document.getElementById("hxDPara").textContent = resp ? `Para ${hxNombre(HX.persona)}. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.` : `Para ti. Bolsa actual: ${hxH(hxSaldo(HX.persona))}.`;
       document.getElementById("hxDAviso").textContent = resp ? "Se resta de su bolsa al guardar y queda registrado con tu nombre, fecha y hora." : "Queda pendiente. Se resta de tu bolsa cuando el responsable lo apruebe.";
       document.getElementById("hxDGuardar").textContent = resp ? "Aprobar y restar" : "Pedir descanso";
@@ -3496,12 +3496,13 @@
       if (!fecha) return fail("Pon la fecha del descanso.");
       if (!(minutos > 0)) return fail("Escribe las horas, por ejemplo 8 o 2:30.");
       const saldo = hxSaldo(HX.persona);
-      if (esResponsable() && minutos > saldo && !confirm(`Su bolsa es de ${hxH(saldo)} y vas a restar ${hxH(minutos)}. Quedará en negativo. ¿Seguir?`)) return;
+      const apruebo = esResponsable() && HX.persona !== HX.yo;
+      if (apruebo && minutos > saldo && !confirm(`Su bolsa es de ${hxH(saldo)} y vas a restar ${hxH(minutos)}. Quedará en negativo. ¿Seguir?`)) return;
       const btn = document.getElementById("hxDGuardar"); btn.disabled = true;
-      const { error } = await supabaseClient.from("horas_descansos").insert({ user_id: HX.persona, email: hxEmail(HX.persona) || "", fecha, minutos, estado: esResponsable() ? "aprobado" : "pendiente", nota: document.getElementById("hxDNota").value.trim().slice(0, 200) });
+      const { error } = await supabaseClient.from("horas_descansos").insert({ user_id: HX.persona, email: hxEmail(HX.persona) || "", fecha, minutos, estado: apruebo ? "aprobado" : "pendiente", nota: document.getElementById("hxDNota").value.trim().slice(0, 200) });
       btn.disabled = false;
       if (error) return fail("No se pudo guardar: " + error.message);
-      hxCerrarDesc(); await hxCargar(); hxRender(); toast(esResponsable() ? `Descanso aprobado: −${hxH(minutos)}.` : "Descanso pedido. Queda pendiente de que lo apruebe el responsable.");
+      hxCerrarDesc(); await hxCargar(); hxRender(); toast(apruebo ? `Descanso aprobado: −${hxH(minutos)}.` : "Descanso pedido. Queda pendiente de que lo apruebe el responsable.");
     }
     async function hxAprobarDesc(id) {
       const { error } = await supabaseClient.from("horas_descansos").update({ estado: "aprobado" }).eq("id", id);
