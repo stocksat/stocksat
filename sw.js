@@ -1,9 +1,9 @@
 // Service worker de Stock Hoopo.
 // La app siempre intenta cargar la última versión de la red; la copia guardada
 // solo se usa si no hay cobertura. Los datos (Supabase) nunca se guardan aquí.
-const CACHE = 'stock-v11';
-const SHELL = ['./', './index.html', './manifest.webmanifest'];
-const OPCIONALES = ['./icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'stock-v12';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './hoopo-tema.css'];
+const OPCIONALES = ['./icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/inter-latin-400-normal.woff2', './fonts/inter-latin-500-normal.woff2', './fonts/inter-latin-600-normal.woff2', './fonts/playfair-display-latin-500-normal.woff2', './fonts/jetbrains-mono-latin-400-normal.woff2', './fonts/jetbrains-mono-latin-500-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
